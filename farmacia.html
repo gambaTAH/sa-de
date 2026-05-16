@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Farmácia - SaúdeLink</title>
+
+<style>
+
+/* (TUDO IGUAL) */
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#dbeeff,#f4fbff);
+  display:flex;
+  justify-content:center;
+  padding:20px;
+}
+
+.app{
+  width:100%;
+  max-width:550px;
+  min-height:100vh;
+  border-radius:35px;
+  overflow:hidden;
+  background:linear-gradient(180deg,#00338d 0%,#0059d6 50%,#39c7ff 100%);
+  box-shadow:0 20px 45px rgba(0,0,0,0.22);
+  position:relative;
+}
+
+/* VOLTAR */
+.voltar{
+  position:absolute;
+  top:20px;
+  left:20px;
+  width:52px;
+  height:52px;
+  border-radius:18px;
+  background:rgba(255,255,255,0.18);
+  backdrop-filter:blur(10px);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:white;
+  font-size:24px;
+  cursor:pointer;
+}
+
+/* TOPO */
+.topo{
+  padding:90px 25px 30px;
+  text-align:center;
+  color:white;
+}
+
+.topo h1{
+  font-size:42px;
+  font-weight:900;
+  margin-bottom:10px;
+}
+
+.topo p{
+  font-size:14px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  opacity:0.9;
+}
+
+/* FORM */
+.formulario{
+  width:90%;
+  margin:auto;
+  background:white;
+  padding:22px;
+  border-radius:28px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+
+.formulario input{
+  width:100%;
+  padding:16px;
+  border:none;
+  outline:none;
+  border-radius:16px;
+  background:#f3f8ff;
+  color:#00338d;
+  font-size:16px;
+  font-weight:600;
+}
+
+/* BOTÃO */
+.btn{
+  border:none;
+  padding:16px;
+  border-radius:18px;
+  background:linear-gradient(135deg,#0059d6,#39c7ff);
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* LISTA */
+.lista{
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+
+.remedio{
+  background:white;
+  border-radius:24px;
+  padding:20px;
+  box-shadow:0 10px 22px rgba(0,0,0,0.12);
+}
+
+.remedio h2{
+  color:#00338d;
+  margin-bottom:10px;
+}
+
+.remedio p{
+  color:#555;
+  margin-bottom:6px;
+}
+
+/* AÇÕES */
+.acoes{
+  margin-top:15px;
+  display:flex;
+  gap:10px;
+}
+
+.acoes button{
+  flex:1;
+  border:none;
+  padding:12px;
+  border-radius:14px;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.editar{background:#ffb300;}
+.excluir{background:#ff4d4d;}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <div class="voltar" onclick="window.location.href='gerenciamento.html'">
+    ←
+  </div>
+
+  <div class="topo">
+    <h1>💊 Farmácia</h1>
+    <p>Gerenciamento de Remédios</p>
+  </div>
+
+  <!-- FORM -->
+  <div class="formulario">
+
+    <input type="text" id="nome" placeholder="Nome do remédio">
+    <input type="number" id="quantidade" placeholder="Quantidade em estoque">
+    <input type="date" id="validade">
+    <input type="text" id="local" placeholder="Local (ex: UBS Centro)">
+
+    <button class="btn" onclick="adicionarRemedio()">
+      Adicionar Remédio
+    </button>
+
+  </div>
+
+  <!-- LISTA -->
+  <div class="lista" id="listaRemedios"></div>
+
+</div>
+
+<script>
+
+let remedios = JSON.parse(localStorage.getItem("remedios")) || [];
+
+function salvarRemedios(){
+  localStorage.setItem("remedios", JSON.stringify(remedios));
+}
+
+function mostrarRemedios(){
+
+  let lista = document.getElementById("listaRemedios");
+  lista.innerHTML = "";
+
+  remedios.forEach((remedio, index)=>{
+
+    lista.innerHTML += `
+      <div class="remedio">
+
+        <h2>${remedio.nome}</h2>
+
+        <p>📦 Quantidade: ${remedio.quantidade}</p>
+        <p>📅 Validade: ${remedio.validade}</p>
+        <p>📍 Local: ${remedio.local}</p>
+
+        <div class="acoes">
+
+          <button class="editar" onclick="editarRemedio(${index})">
+            Editar
+          </button>
+
+          <button class="excluir" onclick="excluirRemedio(${index})">
+            Excluir
+          </button>
+
+        </div>
+
+      </div>
+    `;
+
+  });
+
+}
+
+function adicionarRemedio(){
+
+  let nome = document.getElementById("nome").value;
+  let quantidade = document.getElementById("quantidade").value;
+  let validade = document.getElementById("validade").value;
+  let local = document.getElementById("local").value;
+
+  if(!nome || !quantidade || !validade || !local){
+    alert("Preencha todos os campos!");
+    return;
+  }
+
+  remedios.push({
+    nome,
+    quantidade,
+    validade,
+    local
+  });
+
+  salvarRemedios();
+  mostrarRemedios();
+
+  document.getElementById("nome").value = "";
+  document.getElementById("quantidade").value = "";
+  document.getElementById("validade").value = "";
+  document.getElementById("local").value = "";
+
+}
+
+function excluirRemedio(index){
+  remedios.splice(index, 1);
+  salvarRemedios();
+  mostrarRemedios();
+}
+
+function editarRemedio(index){
+
+  let novoNome = prompt("Novo nome:", remedios[index].nome);
+  let novaQtd = prompt("Nova quantidade:", remedios[index].quantidade);
+  let novaVal = prompt("Nova validade:", remedios[index].validade);
+  let novoLocal = prompt("Novo local:", remedios[index].local);
+
+  if(novoNome) remedios[index].nome = novoNome;
+  if(novaQtd) remedios[index].quantidade = novaQtd;
+  if(novaVal) remedios[index].validade = novaVal;
+  if(novoLocal) remedios[index].local = novoLocal;
+
+  salvarRemedios();
+  mostrarRemedios();
+
+}
+
+mostrarRemedios();
+
+</script>
+
+</body>
+</html>

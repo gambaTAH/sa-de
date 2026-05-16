@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Gerenciamento - SaúdeLink</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, Helvetica, sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+
+      background:
+      linear-gradient(
+        135deg,
+        #dbeeff,
+        #f5fbff
+      );
+
+      display:flex;
+      justify-content:center;
+
+      padding:20px;
+    }
+
+    .app{
+      width:100%;
+      max-width:520px;
+
+      min-height:100vh;
+
+      border-radius:35px;
+
+      overflow:hidden;
+
+      background:
+      linear-gradient(
+        180deg,
+        #002d7a 0%,
+        #0059d6 55%,
+        #39c7ff 100%
+      );
+
+      box-shadow:
+      0 20px 45px rgba(0,0,0,0.22);
+
+      position:relative;
+    }
+
+    /* VOLTAR */
+
+    .voltar{
+      position:absolute;
+
+      top:20px;
+      left:20px;
+
+      width:52px;
+      height:52px;
+
+      border-radius:18px;
+
+      background:rgba(255,255,255,0.18);
+
+      backdrop-filter:blur(10px);
+
+      display:flex;
+      justify-content:center;
+      align-items:center;
+
+      color:white;
+
+      font-size:24px;
+
+      cursor:pointer;
+
+      transition:0.3s;
+    }
+
+    .voltar:hover{
+      background:rgba(255,255,255,0.28);
+
+      transform:scale(1.05);
+    }
+
+    /* TOPO */
+
+    .topo{
+      padding:95px 25px 35px;
+
+      text-align:center;
+
+      color:white;
+    }
+
+    .topo h1{
+      font-size:42px;
+
+      font-weight:900;
+
+      margin-bottom:10px;
+    }
+
+    .topo p{
+      font-size:14px;
+
+      letter-spacing:2px;
+
+      text-transform:uppercase;
+
+      opacity:0.9;
+    }
+
+    /* MENU */
+
+    .menu{
+      padding:25px;
+
+      display:flex;
+      flex-direction:column;
+
+      gap:22px;
+    }
+
+    .card{
+      background:white;
+
+      border-radius:28px;
+
+      padding:25px;
+
+      display:flex;
+      align-items:center;
+
+      gap:20px;
+
+      cursor:pointer;
+
+      transition:0.3s;
+
+      box-shadow:
+      0 10px 22px rgba(0,0,0,0.12);
+    }
+
+    .card:hover{
+      transform:translateY(-5px);
+
+      background:#f3f9ff;
+    }
+
+    .icone{
+      width:85px;
+      height:85px;
+
+      border-radius:24px;
+
+      display:flex;
+      justify-content:center;
+      align-items:center;
+
+      background:
+      linear-gradient(
+        135deg,
+        #0059d6,
+        #39c7ff
+      );
+
+      color:white;
+
+      font-size:42px;
+
+      flex-shrink:0;
+    }
+
+    .texto h2{
+      color:#00338d;
+
+      font-size:26px;
+
+      margin-bottom:8px;
+    }
+
+    .texto p{
+      color:#666;
+
+      font-size:15px;
+
+      line-height:1.5;
+    }
+
+    /* MOBILE */
+
+    @media(max-width:480px){
+
+      body{
+        padding:0;
+        background:#000;
+      }
+
+      .app{
+        border-radius:0;
+      }
+
+      .card{
+        flex-direction:column;
+
+        text-align:center;
+      }
+
+      .icone{
+        width:95px;
+        height:95px;
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="app">
+
+    <!-- BOTÃO VOLTAR -->
+
+    <div class="voltar" onclick="window.location.href='index.html'">
+      ←
+    </div>
+
+    <!-- TOPO -->
+
+    <div class="topo">
+
+      <h1>⚙️ Gerenciamento</h1>
+
+      <p>Painel Administrativo</p>
+
+    </div>
+
+    <!-- MENU -->
+
+    <div class="menu">
+
+      <!-- FARMÁCIA -->
+
+      <div class="card" onclick="window.location.href='farmacia.html'">
+
+        <div class="icone">💊</div>
+
+        <div class="texto">
+          <h2>Farmácia</h2>
+          <p>Gerencie os remédios, estoque, validade e medicamentos disponíveis.</p>
+        </div>
+
+      </div>
+
+      <!-- MÉDICOS -->
+
+      <div class="card" onclick="window.location.href='geremedico.html'">
+
+        <div class="icone">👨‍⚕️</div>
+
+        <div class="texto">
+          <h2>Controle de Médicos</h2>
+          <p>Gerencie médicos, horários, plantões e atendimentos.</p>
+        </div>
+
+      </div>
+
+      <!-- 💉 VACINAS (NOVO) -->
+
+      <div class="card" onclick="window.location.href='gerevacina.html'">
+
+        <div class="icone">💉</div>
+
+        <div class="texto">
+          <h2>Controle de Vacinas</h2>
+          <p>Gerencie vacinação por CPF, histórico e status de imunização.</p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</body>
+</html>

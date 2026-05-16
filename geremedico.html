@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Gerenciar Médicos</title>
+
+<style>
+
+/* ===== SEU CSS (NÃO MEXIDO) ===== */
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#dbeeff,#f4fbff);
+  display:flex;
+  justify-content:center;
+  padding:20px;
+}
+
+.app{
+  width:100%;
+  max-width:550px;
+  min-height:100vh;
+  background:linear-gradient(180deg,#00338d,#0059d6,#39c7ff);
+  border-radius:30px;
+  overflow:hidden;
+  position:relative;
+}
+
+.voltar{
+  position:absolute;
+  top:20px;
+  left:20px;
+  width:50px;
+  height:50px;
+  border-radius:15px;
+  background:rgba(255,255,255,0.2);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+  font-size:20px;
+}
+
+.topo{
+  padding:90px 20px 20px;
+  text-align:center;
+  color:white;
+}
+
+.add-btn{
+  width:90%;
+  margin:10px auto;
+  display:block;
+  padding:14px;
+  border:none;
+  border-radius:15px;
+  background:white;
+  color:#0059d6;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.lista{
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+}
+
+.card{
+  background:white;
+  padding:15px;
+  border-radius:20px;
+  box-shadow:0 10px 22px rgba(0,0,0,0.12);
+}
+
+.card img{
+  width:80px;
+  height:80px;
+  border-radius:15px;
+  object-fit:cover;
+}
+
+.acoes{
+  display:flex;
+  gap:10px;
+  margin-top:10px;
+}
+
+.acoes button{
+  flex:1;
+  border:none;
+  padding:10px;
+  border-radius:12px;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.editar{ background:#ffb300; }
+.excluir{ background:#ff4d4d; }
+
+.modal{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.5);
+  display:none;
+  justify-content:center;
+  align-items:center;
+}
+
+.modal-content{
+  background:white;
+  width:90%;
+  max-width:400px;
+  padding:20px;
+  border-radius:20px;
+}
+
+.modal-content input{
+  width:100%;
+  padding:12px;
+  margin-bottom:10px;
+  border:none;
+  background:#f3f8ff;
+  border-radius:10px;
+}
+
+.dropzone{
+  border:2px dashed #999;
+  padding:15px;
+  text-align:center;
+  border-radius:15px;
+  cursor:pointer;
+  margin-bottom:10px;
+}
+
+.dropzone img{
+  width:100%;
+  max-height:150px;
+  object-fit:cover;
+  margin-top:10px;
+  border-radius:10px;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  background:#0059d6;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="voltar" onclick="window.location.href='gerenciamento.html'">←</div>
+
+<div class="topo">
+  <h2>👨‍⚕️ Gerenciar Médicos</h2>
+</div>
+
+<button class="add-btn" onclick="abrirAdd()">+ Adicionar Médico</button>
+
+<div class="lista" id="lista"></div>
+
+</div>
+
+<!-- MODAL ADD -->
+<div class="modal" id="modalAdd">
+
+  <div class="modal-content">
+
+    <h3>Adicionar Médico</h3>
+
+    <input id="a_nome" placeholder="Nome">
+    <input id="a_plantao" placeholder="Plantão">
+    <input id="a_horario" placeholder="Horário">
+    <input id="a_dias" placeholder="Dias">
+    <input id="a_local" placeholder="Local de atendimento">
+
+    <div class="dropzone" onclick="fileAdd.click()">
+      Clique ou arraste imagem
+      <img id="previewAdd">
+    </div>
+
+    <input type="file" id="fileAdd" hidden>
+
+    <button onclick="addMedico()">Adicionar</button>
+
+  </div>
+
+</div>
+
+<!-- MODAL EDIT -->
+<div class="modal" id="modalEdit">
+
+  <div class="modal-content">
+
+    <h3>Editar Médico</h3>
+
+    <input id="e_nome">
+    <input id="e_plantao">
+    <input id="e_horario">
+    <input id="e_dias">
+    <input id="e_local">
+
+    <div class="dropzone" onclick="fileEdit.click()">
+      Alterar imagem
+      <img id="previewEdit">
+    </div>
+
+    <input type="file" id="fileEdit" hidden>
+
+    <button onclick="salvarEdit()">Salvar</button>
+
+  </div>
+
+</div>
+
+<script>
+
+/* ===== FIX PRINCIPAL AQUI ===== */
+const modalAdd = document.getElementById("modalAdd");
+const modalEdit = document.getElementById("modalEdit");
+
+/* DADOS */
+let medicos = JSON.parse(localStorage.getItem("medicos")) || [];
+let editIndex = null;
+
+let fotoAdd = "";
+let fotoEdit = "";
+
+/* SALVAR */
+function save(){
+  localStorage.setItem("medicos", JSON.stringify(medicos));
+}
+
+/* LISTAR */
+function render(){
+
+  let lista = document.getElementById("lista");
+  lista.innerHTML = "";
+
+  medicos.forEach((m,i)=>{
+
+    lista.innerHTML += `
+      <div class="card">
+
+        <img src="${m.foto || ''}">
+
+        <h3>${m.nome}</h3>
+        <p>📍 ${m.local || "Não informado"}</p>
+        <p>${m.plantao}</p>
+        <p>${m.horario}</p>
+        <p>${m.dias}</p>
+
+        <div class="acoes">
+          <button class="editar" onclick="editar(${i})">Editar</button>
+          <button class="excluir" onclick="del(${i})">Excluir</button>
+        </div>
+
+      </div>
+    `;
+
+  });
+
+}
+
+/* ABRIR ADD */
+function abrirAdd(){
+  modalAdd.style.display = "flex";
+}
+
+/* ADD */
+function addMedico(){
+
+  medicos.push({
+    nome:a_nome.value,
+    plantao:a_plantao.value,
+    horario:a_horario.value,
+    dias:a_dias.value,
+    local:a_local.value,
+    foto:fotoAdd
+  });
+
+  save();
+  render();
+  modalAdd.style.display = "none";
+}
+
+/* DELETE */
+function del(i){
+  medicos.splice(i,1);
+  save();
+  render();
+}
+
+/* EDIT */
+function editar(i){
+
+  editIndex = i;
+  let m = medicos[i];
+
+  e_nome.value = m.nome;
+  e_plantao.value = m.plantao;
+  e_horario.value = m.horario;
+  e_dias.value = m.dias;
+  e_local.value = m.local;
+
+  fotoEdit = m.foto;
+  previewEdit.src = m.foto;
+
+  modalEdit.style.display = "flex";
+}
+
+/* SALVAR EDIT */
+function salvarEdit(){
+
+  medicos[editIndex] = {
+    nome:e_nome.value,
+    plantao:e_plantao.value,
+    horario:e_horario.value,
+    dias:e_dias.value,
+    local:e_local.value,
+    foto:fotoEdit
+  };
+
+  save();
+  render();
+  modalEdit.style.display = "none";
+}
+
+/* UPLOAD */
+fileAdd.onchange = e=>{
+  let r = new FileReader();
+  r.onload = ()=>{
+    fotoAdd = r.result;
+    previewAdd.src = fotoAdd;
+  }
+  r.readAsDataURL(e.target.files[0]);
+}
+
+fileEdit.onchange = e=>{
+  let r = new FileReader();
+  r.onload = ()=>{
+    fotoEdit = r.result;
+    previewEdit.src = fotoEdit;
+  }
+  r.readAsDataURL(e.target.files[0]);
+}
+
+render();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Menu - SaúdeLink</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, Helvetica, sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+      background:linear-gradient(135deg,#dbeeff,#f5fbff);
+    }
+
+    /* APP PRINCIPAL */
+    .app{
+      width:100%;
+      max-width:480px;
+      min-height:100vh;
+      border-radius:35px;
+      overflow:hidden;
+      background:linear-gradient(180deg,#00338d 0%,#0059d6 50%,#39c7ff 100%);
+      box-shadow:0 20px 45px rgba(0,0,0,0.22);
+      position:relative;
+      display:flex;
+      flex-direction:column;
+    }
+
+    /* BOTÃO HOME */
+    .home-btn{
+      position:absolute;
+      top:18px;
+      left:50%;
+      transform:translateX(-50%);
+      width:48px;
+      height:48px;
+      border-radius:16px;
+      background:rgba(255,255,255,0.18);
+      backdrop-filter:blur(10px);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      color:white;
+      font-size:22px;
+      cursor:pointer;
+      transition:0.3s;
+      z-index:30;
+    }
+
+    .home-btn:hover{
+      background:rgba(255,255,255,0.28);
+      transform:translateX(-50%) scale(1.05);
+    }
+
+    /* TOP BAR */
+    .top-bar{
+      width:100%;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:18px 20px 10px;
+      position:relative;
+      z-index:10;
+    }
+
+    .top-btn{
+      width:48px;
+      height:48px;
+      border-radius:16px;
+      background:rgba(255,255,255,0.18);
+      backdrop-filter:blur(10px);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      color:white;
+      font-size:22px;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .top-btn:hover{
+      background:rgba(255,255,255,0.28);
+      transform:scale(1.05);
+    }
+
+    /* SIDEBAR */
+    .sidebar{
+      position:absolute;
+      top:0;
+      left:-260px;
+      width:260px;
+      height:100%;
+      background:white;
+      padding:90px 20px 20px;
+      transition:0.35s;
+      z-index:20;
+      box-shadow:10px 0 30px rgba(0,0,0,0.2);
+    }
+
+    .sidebar.active{
+      left:0;
+    }
+
+    .sidebar h2{
+      color:#00338d;
+      margin-bottom:25px;
+      font-size:26px;
+    }
+
+    .menu-item{
+      width:100%;
+      padding:14px 16px;
+      border-radius:14px;
+      margin-bottom:12px;
+      background:#f3f8ff;
+      color:#00338d;
+      font-size:16px;
+      font-weight:600;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .menu-item:hover{
+      background:#dbeeff;
+      transform:translateX(5px);
+    }
+
+    /* OVERLAY */
+    .overlay{
+      position:absolute;
+      inset:0;
+      background:rgba(0,0,0,0.35);
+      opacity:0;
+      pointer-events:none;
+      transition:0.3s;
+      z-index:15;
+    }
+
+    .overlay.active{
+      opacity:1;
+      pointer-events:auto;
+    }
+
+    /* TOPO */
+    .topo{
+      padding:10px 20px 20px;
+      text-align:center;
+      color:white;
+    }
+
+    .topo h1{
+      font-size:clamp(30px, 5vw, 42px);
+      font-weight:900;
+      margin-bottom:6px;
+    }
+
+    .topo p{
+      font-size:13px;
+      opacity:0.9;
+      letter-spacing:2px;
+      text-transform:uppercase;
+    }
+
+    /* MENU */
+    .menu{
+      width:100%;
+      padding:18px;
+      display:grid;
+      gap:18px;
+      flex:1;
+    }
+
+    .card{
+      background:white;
+      border-radius:24px;
+      padding:20px;
+      cursor:pointer;
+      transition:0.3s;
+      display:flex;
+      align-items:center;
+      gap:16px;
+      box-shadow:0 10px 22px rgba(0,0,0,0.12);
+    }
+
+    .card:hover{
+      transform:translateY(-4px) scale(1.01);
+      background:#f5fbff;
+    }
+
+    .icone{
+      width:64px;
+      height:64px;
+      border-radius:18px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      font-size:32px;
+      background:linear-gradient(135deg,#0059d6,#39c7ff);
+      color:white;
+      flex-shrink:0;
+    }
+
+    .texto h2{
+      color:#00338d;
+      font-size:20px;
+      margin-bottom:4px;
+    }
+
+    .texto p{
+      color:#666;
+      font-size:14px;
+      line-height:1.3;
+    }
+
+    /* FOOTER */
+    .footer{
+      text-align:center;
+      color:white;
+      font-size:12px;
+      opacity:0.85;
+      padding:18px 10px;
+      margin-top:auto;
+    }
+
+    /* MOBILE */
+    @media(max-width:480px){
+
+      body{
+        padding:0;
+      }
+
+      .app{
+        border-radius:0;
+      }
+
+      .card{
+        flex-direction:column;
+        text-align:center;
+      }
+
+      .icone{
+        width:78px;
+        height:78px;
+        font-size:38px;
+      }
+
+      .sidebar{
+        width:78%;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="app">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+      <h2>Menu</h2>
+      <div class="menu-item">👤 Perfil</div>
+      <div class="menu-item">📞 Contato</div>
+      <div class="menu-item">❓ Dúvidas</div>
+    </div>
+
+    <!-- OVERLAY -->
+    <div class="overlay" id="overlay" onclick="fecharMenu()"></div>
+
+    <!-- HOME -->
+    <div class="home-btn" onclick="window.location.href='index.html'">
+      🏠
+    </div>
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <div class="top-btn" onclick="abrirMenu()">☰</div>
+      <div class="top-btn">🔔</div>
+    </div>
+
+    <!-- TOPO -->
+    <div class="topo">
+      <h1>SaúdeLink</h1>
+      <p>Seu portal de saúde</p>
+    </div>
+
+    <!-- MENU -->
+    <div class="menu">
+
+      <div class="card" onclick="window.location.href='medico.html'">
+        <div class="icone">🩺</div>
+        <div class="texto">
+          <h2>Médicos</h2>
+          <p>Consulte médicos disponíveis, especialidades e horários.</p>
+        </div>
+      </div>
+
+      <div class="card" onclick="window.location.href='remedio.html'">
+        <div class="icone">💊</div>
+        <div class="texto">
+          <h2>Remédios</h2>
+          <p>Veja medicamentos disponíveis na farmácia pública.</p>
+        </div>
+      </div>
+
+      <div class="card" onclick="window.location.href='vacina.html'">
+        <div class="icone">💉</div>
+        <div class="texto">
+          <h2>Vacinas</h2>
+          <p>Confira campanhas e vacinas disponíveis.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      SaúdeLink © 2026
+    </div>
+
+  </div>
+
+  <script>
+
+    function abrirMenu(){
+      document.getElementById("sidebar").classList.add("active");
+      document.getElementById("overlay").classList.add("active");
+    }
+
+    function fecharMenu(){
+      document.getElementById("sidebar").classList.remove("active");
+      document.getElementById("overlay").classList.remove("active");
+    }
+
+  </script>
+
+</body>
+</html>

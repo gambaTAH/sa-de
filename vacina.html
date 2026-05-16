@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vacinas - SaúdeLink</title>
+
+<style>
+
+body{
+  margin:0;
+  font-family:Arial;
+  background:linear-gradient(135deg,#dbeeff,#f5fbff);
+  display:flex;
+  justify-content:center;
+  padding:20px;
+}
+
+.app{
+  width:100%;
+  max-width:520px;
+  min-height:100vh;
+  background:linear-gradient(180deg,#00338d,#0059d6,#39c7ff);
+  border-radius:35px;
+  overflow:hidden;
+  position:relative;
+  color:white;
+}
+
+/* VOLTAR */
+.voltar{
+  position:absolute;
+  top:20px;
+  left:20px;
+  width:52px;
+  height:52px;
+  background:rgba(255,255,255,0.18);
+  border-radius:18px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+  font-size:20px;
+}
+
+/* CONTEÚDO */
+.content{
+  padding:90px 20px 20px;
+}
+
+.card{
+  background:white;
+  color:#00338d;
+  padding:18px;
+  border-radius:20px;
+  margin-bottom:15px;
+  box-shadow:0 10px 22px rgba(0,0,0,0.12);
+}
+
+.status{
+  margin-top:10px;
+  padding:10px;
+  border-radius:12px;
+  color:white;
+  text-align:center;
+  font-weight:bold;
+}
+
+.tomada{background:#00b85c;}
+.pendente{background:#ff4d4d;}
+.atrasada{background:#ff9800;}
+
+.data{
+  margin-top:8px;
+  color:#444;
+  font-size:14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="voltar" onclick="window.location.href='menu.html'">
+  ←
+</div>
+
+<div class="content">
+
+  <h2>💉 Carteira de Vacinação</h2>
+
+  <div id="lista"></div>
+
+</div>
+
+</div>
+
+<script>
+
+/* BANCO DO GEREVACINA */
+let banco = JSON.parse(localStorage.getItem("vacinasPorCpf")) || {};
+
+/* USAMOS "publico" COMO BASE */
+let vacinas = banco["publico"] || [];
+
+/* SE NÃO TIVER NADA */
+if(!vacinas || vacinas.length === 0){
+  vacinas = [];
+}
+
+/* RENDER */
+function render(){
+
+  let html = document.getElementById("lista");
+  html.innerHTML = "";
+
+  if(vacinas.length === 0){
+
+    html.innerHTML = `
+      <div class="card">
+        Nenhuma vacina cadastrada ainda.
+      </div>
+    `;
+    return;
+  }
+
+  vacinas.forEach(v=>{
+
+    html.innerHTML += `
+      <div class="card">
+
+        <b>${v.nome}</b>
+
+        <div class="data">
+          📅 Data: ${v.data || "não informada"}
+        </div>
+
+        <div class="status ${v.status || "pendente"}">
+          ${(v.status || "pendente").toUpperCase()}
+        </div>
+
+      </div>
+    `;
+
+  });
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>

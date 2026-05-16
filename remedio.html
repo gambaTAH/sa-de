@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Remédios - SaúdeLink</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#dbeeff,#f4fbff);
+  display:flex;
+  justify-content:center;
+  padding:20px;
+}
+
+.app{
+  width:100%;
+  max-width:550px;
+  min-height:100vh;
+  border-radius:35px;
+  overflow:hidden;
+  background:linear-gradient(180deg,#00338d 0%,#0059d6 50%,#39c7ff 100%);
+  box-shadow:0 20px 45px rgba(0,0,0,0.22);
+  position:relative;
+}
+
+/* VOLTAR */
+.voltar{
+  position:absolute;
+  top:20px;
+  left:20px;
+  width:52px;
+  height:52px;
+  border-radius:18px;
+  background:rgba(255,255,255,0.18);
+  backdrop-filter:blur(10px);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:white;
+  font-size:24px;
+  cursor:pointer;
+}
+
+/* TOPO */
+.topo{
+  padding:90px 25px 30px;
+  text-align:center;
+  color:white;
+}
+
+.topo h1{
+  font-size:42px;
+  font-weight:900;
+  margin-bottom:10px;
+}
+
+.topo p{
+  font-size:14px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  opacity:0.9;
+}
+
+/* PESQUISA */
+.pesquisa{
+  width:90%;
+  margin:auto;
+  margin-bottom:25px;
+}
+
+.pesquisa input{
+  width:100%;
+  padding:16px 18px;
+  border:none;
+  outline:none;
+  border-radius:18px;
+  background:white;
+  color:#00338d;
+  font-size:16px;
+  font-weight:600;
+}
+
+/* LISTA */
+.lista{
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+
+.remedio{
+  background:white;
+  border-radius:24px;
+  padding:20px;
+  box-shadow:0 10px 22px rgba(0,0,0,0.12);
+}
+
+.remedio h2{
+  color:#00338d;
+  margin-bottom:12px;
+  font-size:24px;
+}
+
+.info{
+  margin-bottom:8px;
+  color:#555;
+  font-size:15px;
+  font-weight:600;
+}
+
+.disponivel{
+  margin-top:14px;
+  background:#00b85c;
+  color:white;
+  padding:12px;
+  border-radius:14px;
+  text-align:center;
+  font-weight:bold;
+}
+
+.baixo{
+  margin-top:14px;
+  background:#ff9800;
+  color:white;
+  padding:12px;
+  border-radius:14px;
+  text-align:center;
+  font-weight:bold;
+}
+
+.vazio{
+  margin-top:14px;
+  background:#ff4d4d;
+  color:white;
+  padding:12px;
+  border-radius:14px;
+  text-align:center;
+  font-weight:bold;
+}
+
+.sem-remedio{
+  background:white;
+  border-radius:24px;
+  padding:30px 20px;
+  text-align:center;
+  color:#00338d;
+  font-weight:bold;
+  font-size:18px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <div class="voltar" onclick="window.location.href='menu.html'">
+    ←
+  </div>
+
+  <div class="topo">
+    <h1>💊 Remédios</h1>
+    <p>Farmácia Pública</p>
+  </div>
+
+  <div class="pesquisa">
+    <input
+      type="text"
+      id="pesquisa"
+      placeholder="Pesquisar remédio..."
+      onkeyup="pesquisarRemedio()"
+    >
+  </div>
+
+  <div class="lista" id="listaRemedios"></div>
+
+</div>
+
+<script>
+
+let remedios =
+JSON.parse(localStorage.getItem("remedios")) || [];
+
+function mostrarRemedios(listaRemedios){
+
+  let lista = document.getElementById("listaRemedios");
+  lista.innerHTML = "";
+
+  if(listaRemedios.length === 0){
+    lista.innerHTML = `
+      <div class="sem-remedio">
+        Nenhum remédio encontrado.
+      </div>
+    `;
+    return;
+  }
+
+  listaRemedios.forEach((remedio)=>{
+
+    let statusClasse = "disponivel";
+    let statusTexto = "🟢 Disponível";
+
+    if(remedio.quantidade <= 5){
+      statusClasse = "baixo";
+      statusTexto = "🟠 Estoque baixo";
+    }
+
+    if(remedio.quantidade <= 0){
+      statusClasse = "vazio";
+      statusTexto = "🔴 Sem estoque";
+    }
+
+    lista.innerHTML += `
+      <div class="remedio">
+
+        <h2>${remedio.nome}</h2>
+
+        <div class="info">
+          📦 Quantidade: ${remedio.quantidade}
+        </div>
+
+        <div class="info">
+          📅 Validade: ${remedio.validade}
+        </div>
+
+        <div class="info">
+          📍 Local: ${remedio.local || "Não informado"}
+        </div>
+
+        <div class="${statusClasse}">
+          ${statusTexto}
+        </div>
+
+      </div>
+    `;
+
+  });
+
+}
+
+function pesquisarRemedio(){
+
+  let valor =
+  document.getElementById("pesquisa")
+  .value
+  .toLowerCase();
+
+  let filtrados =
+  remedios.filter((remedio)=>
+    remedio.nome.toLowerCase().includes(valor)
+  );
+
+  mostrarRemedios(filtrados);
+}
+
+mostrarRemedios(remedios);
+
+</script>
+
+</body>
+</html>

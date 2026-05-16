@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Carteirinha de Vacinas</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  padding:20px;
+  background:linear-gradient(135deg,#dbeeff,#f5fbff);
+}
+
+.app{
+  width:100%;
+  max-width:520px;
+  min-height:100vh;
+  background:linear-gradient(180deg,#00338d,#0059d6,#39c7ff);
+  border-radius:30px;
+  overflow:hidden;
+  position:relative;
+}
+
+/* VOLTAR */
+.voltar{
+  position:absolute;
+  top:20px;
+  left:20px;
+  width:50px;
+  height:50px;
+  border-radius:15px;
+  background:rgba(255,255,255,0.2);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+  font-size:20px;
+}
+
+/* TOPO */
+.topo{
+  padding:90px 20px 20px;
+  text-align:center;
+  color:white;
+}
+
+/* ADD */
+.add{
+  padding:20px;
+}
+
+.add input{
+  width:100%;
+  padding:12px;
+  margin-bottom:10px;
+  border:none;
+  border-radius:12px;
+  outline:none;
+}
+
+.add button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  background:white;
+  color:#00338d;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* LISTA */
+.lista{
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+}
+
+.card{
+  background:white;
+  padding:15px;
+  border-radius:20px;
+  box-shadow:0 10px 22px rgba(0,0,0,0.12);
+}
+
+.card h3{
+  color:#00338d;
+}
+
+.card p{
+  margin-top:5px;
+  color:#444;
+}
+
+/* BOTÕES */
+.botoes{
+  display:flex;
+  gap:10px;
+  margin-top:10px;
+}
+
+.botoes button{
+  flex:1;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.editar{
+  background:#ffb300;
+}
+
+.delete{
+  background:#ff4d4d;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <div class="voltar" onclick="window.location.href='gerenciamento.html'">
+    ←
+  </div>
+
+  <div class="topo">
+    <h1>💉 Carteirinha de Vacinas</h1>
+    <p>Controle simples de imunização</p>
+  </div>
+
+  <!-- ADD -->
+  <div class="add">
+
+    <input id="nome" placeholder="Nome da vacina">
+    <input id="data" type="date">
+
+    <button onclick="addVacina()">Adicionar vacina</button>
+
+  </div>
+
+  <!-- LISTA -->
+  <div class="lista" id="lista"></div>
+
+</div>
+
+<script>
+
+/* BANCO GLOBAL (ENVIA PARA vacina.html) */
+let vacinasPorCpf = JSON.parse(localStorage.getItem("vacinasPorCpf")) || {};
+
+/* CPF FIXO DO PROTÓTIPO */
+let cpf = "publico";
+
+/* GARANTE ARRAY */
+if(!vacinasPorCpf[cpf]){
+  vacinasPorCpf[cpf] = [];
+}
+
+/* SALVAR GLOBAL */
+function save(){
+  localStorage.setItem("vacinasPorCpf", JSON.stringify(vacinasPorCpf));
+}
+
+/* ADD */
+function addVacina(){
+
+  let nome = document.getElementById("nome").value;
+  let data = document.getElementById("data").value;
+
+  if(!nome || !data){
+    alert("Preencha tudo");
+    return;
+  }
+
+  vacinasPorCpf[cpf].push({
+    nome,
+    data,
+    status:"pendente"
+  });
+
+  save();
+  render();
+
+  document.getElementById("nome").value = "";
+  document.getElementById("data").value = "";
+}
+
+/* DELETE */
+function del(i){
+  vacinasPorCpf[cpf].splice(i,1);
+  save();
+  render();
+}
+
+/* EDITAR */
+function editar(i){
+
+  let novoNome = prompt("Editar nome:", vacinasPorCpf[cpf][i].nome);
+  let novaData = prompt("Editar data:", vacinasPorCpf[cpf][i].data);
+
+  if(novoNome) vacinasPorCpf[cpf][i].nome = novoNome;
+  if(novaData) vacinasPorCpf[cpf][i].data = novaData;
+
+  save();
+  render();
+}
+
+/* LISTAR */
+function render(){
+
+  let lista = document.getElementById("lista");
+  lista.innerHTML = "";
+
+  vacinasPorCpf[cpf].forEach((v,i)=>{
+
+    lista.innerHTML += `
+      <div class="card">
+
+        <h3>${v.nome}</h3>
+        <p>📅 Data: ${v.data}</p>
+
+        <div class="botoes">
+
+          <button class="editar" onclick="editar(${i})">
+            Editar
+          </button>
+
+          <button class="delete" onclick="del(${i})">
+            Excluir
+          </button>
+
+        </div>
+
+      </div>
+    `;
+
+  });
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>
